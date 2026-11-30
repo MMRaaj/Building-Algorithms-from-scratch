@@ -1,74 +1,48 @@
-# Building-Algorithms-from-scratch
+# Building Algorithms from Scratch
 
-In this repository I added my work on building Algorithms from scratch. I built these algorithms with basic python libraries like numpy and pandas. I didnot use any advanced libraries built specificly for Machine learning like scikit-learn. The algorithms that I built from scratch include Linear Regression (with basis functions),Logistic Regression, Naive Bayes, K-Nearest Neighbor, K-means clustering, Hidden Markov model etc.
+Machine learning algorithms implemented from scratch in NumPy — no scikit-learn. Each notebook builds the algorithm from first principles, runs it on a real dataset, and reports the result.
 
+## Algorithms
 
-Naive Bayes on MNIST dataset:
-I built a naive Bayes classifier and naive Bayes gaussian on the MNIST dataset. 
-In building this classifier, I followed these steps:
+| Notebook | Algorithm | Dataset | Result |
+| --- | --- | --- | --- |
+| `Linear Regression.ipynb` | Linear regression with polynomial, radial-basis, and Bayesian (regularised) models | `crash.txt` — NHTSA crash-test dummy data (time in ms vs. head acceleration) | Best regularised model: α = 0.003126 |
+| `Logistic Regression using Iris dataset.ipynb` | Multiclass (softmax) logistic regression, optimised with SciPy | Iris — 150 flowers, 4 features, 3 species | **98.67% test accuracy** |
+| `Naive Bayes using MNIST dataset.ipynb` | Bernoulli Naive Bayes (Dirichlet prior) + Gaussian Naive Bayes with ROC curve | MNIST — 60,000 train / 10,000 test images, 28×28 pixels | **66.91% test accuracy** (Bernoulli) |
+| `K-Nearest neighbor algorithm using MNIST dataset.ipynb` | K-Nearest Neighbours with Euclidean distance, k = 1, 3, 5, 7, 9, 5-fold cross-validation | MNIST, digits 1, 2 and 7 | Best k = 3, **93.33% test accuracy** |
+| `K-Means clustering using MNIST dataset.ipynb` | K-Means clustering with random, K-means++, and known-label initialisation | MNIST test set — 10,000 images | Random init converged in 50 iterations |
+| `Hidden Markov Model.ipynb` | Forward–backward algorithm, MAP estimate of hidden state | Simulated "occasionally dishonest casino" — 1,000 die rolls | Model tracks fair/loaded switches |
 
-◆ Downloaded  MNIST database files and loaded the contents as a list of bytes.
-◆ Removed the magic numbers and bookkeeping information from the data.
-◆ Turned the data into numpy array and shaped it to 60,000 rows and 784 features.
-◆ Standardised the byte values from  range (0, 255) to {0,1} binary values
-◆ With training images and labels, created a naive Bayes classifier. 
-◆ Using this classifier(including a uniform Dirichlet prior) on test set, reported the classification accuracy.
+## How each one works
 
-In building naive Bayes gaussian model, I followed these steps:
+### Linear Regression
+Fits linear models with the normal equations (`w = (XᵀX)⁻¹Xᵀy`). Three variants: polynomial basis (degrees 1–20), radial basis functions (L = 5, 10, 15, 20, 25), and a Bayesian model with a prior (β = 0.0025, α searched over 10⁻⁸ to 10⁰). Train/test split is even rows vs. odd rows. Train vs. test RMS error is plotted for each model to show overfitting.
 
-◆ Used the non-thresholded 0-255 scale MNIST training set to extract 1,000 representatives of class 5 and 1,000 representatives of numbers that are not 5, chosen uniformly at random from among the other nine options.
-◆ Assigned 90% of thsese selections as training set and 10% as test set.
-◆ Created a naive Bayes classifier that uses gaussian kernel rather than a categorical distribution.
-◆ The model has a mean parameter for each feature and each class ie for each pixel, given the category.
-◆ Since, there is no enough data to compute meaningful variance for each pixel, so computed single variance for each class, using the entire category's data. This becomes the variance of entire category.
-◆ Using this model, compared the True positive and false positive rates for different choices of Ʈ and plotted on an ROC curve. 
+### Logistic Regression
+One-hot encodes the three Iris species, adds a bias term, and splits 75 train / 75 test (25 of each species in each set). A Gaussian prior (α = 0.003126) is added to the objective, which is minimised with `scipy.optimize.minimize`. Test points are classified by the highest softmax probability.
 
-In building the K-Nearest Neighbor algorithm on MNIST dataset, I followed these steps:
+### Naive Bayes
+Loads the MNIST byte files, strips the headers, and reshapes the images to 60,000 × 784 (train) and 10,000 × 784 (test). The Bernoulli model binarises pixels to {0, 1} and estimates class-conditional probabilities with a uniform Dirichlet prior. The Gaussian model distinguishes digit 5 from all other digits and plots an ROC curve over varying thresholds.
 
-◆ Used the non-thresholded 0-255 scale MNIST training set to create a training set of 200 examples of each of three classes {1,2,7}.
-◆ Implemented a brute force nearest neighbor search by computing the 784 dimensional Euclidean distance.
-◆ Conducted a 5-fold cross validation on training set, to pick the best candidate model of K ={1,3,5,7,9}.
-◆ Created a test dataset from MNIST test data consisting of 50 examples of each of three classes {1,2,7}.
-◆ Using the best Nearest neighbor model selected by model validation, classified the test data.
-◆ Compared the accuracy of model on test data with its cross-validation accuracy and plotted some test set examples which are correctly and incorrectly.
+### K-Nearest Neighbours
+Implements brute-force nearest-neighbour search with 784-dimensional Euclidean distance. 5-fold cross-validation on 600 examples (200 each of digits 1, 2, 7) picks the best k; the chosen model is then tested on 150 held-out examples and correctly/incorrectly classified examples are plotted.
 
-In buildling K-means clustering algorithm on MNIST dataset, I followed these steps after shaping them as explained previously.
+### K-Means Clustering
+Implements the assignment step, mean-update step, and iteration to convergence, printing progress as it goes. Compares three initialisations for k = 10: ten random points, K-means++, and one real example from each true digit class. Cluster centres are visualised as 28 × 28 images.
 
-◆ Used MNIST test set with 10000 examples and implemented a K-means algorithm function that takes a value for the number of clusters to be found (K), a set of training examples and initial mean vector. 
-◆ This function returns a n-dimensional cluster assignment(n * k one hot matrix) and a converged mean vector.
-◆ At each iteration, a dot is printed as a progress indicator and once k-means objective function is minimised, the results are printed.
-◆ For initializations,K.means is built with (k=10) 3 different methods : 1. Ten data points chosen uniformly at random.  2. Ten data points found using k-means++ assignment algorithm.  3. A data point from each labeled class, found by looking at test set lables).
-◆ 28 * 28 images of random point from each cluster are visualized along with their cluster means.
+### Hidden Markov Model
+Simulates a casino that is usually fair (each die face equally likely) but sometimes switches to a loaded die (rolls a 6 half the time). Given only the observed rolls, the forward algorithm estimates P(loaded) at each step, and the backward pass refines it into the full posterior. Both estimates are plotted against the true hidden state.
 
-In building a Hidden Markov Model, I followed these steps:
+## How to run
 
-◆ A state mchine which mimics the "occasionally dishonest casino" is designed. This machine has two states, "Loaded" and "Fair".
-◆ When in "Fair" state, it outputs a values between 1 and 6 chosen uniformly at random.
-◆ When in "Loaded" state, it also outputs a value between 1 and 6, but this time the odds of emitting 1-5 are 0.1 each while the odds of emitting a 6 are 0.5.
-◆ The process is modelled to start with "Fair" state, and the output of this process for 1000 steps is captured with true state of hidden variable for each step.
-◆ Used forward-backward algorithm on vector of outputs, as well as true probabilities contained in transition and emission matrices to construct a MAP estimate of state distribution at each time point.
-◆ Generated 2 plots of estimate state probability of a loaded die at time t, compared to actual state(which was generated earlier)
-◆ One plot is estimate after performing forward pass but before computing the backward pass, and other is when entire process is complete.
+```bash
+pip install numpy matplotlib scipy
+```
 
-In building a Linear Regression, I followed these steps:
+Then open any notebook in Jupyter or Google Colab and run the cells top to bottom.
 
-◆ Using a crash.txt dataset , which contains measurements from a crash test dummy during NHSA automobile crash test. Column 0 measures time in milliseconds after the crash event and column 1 represents the acceleration measured by a sensor on dummy's head.
-◆ Divided the data into a training and validation set of equal size - even numbered rows to training set and odd numbered rows to validate. 
-◆ I built 3 models : Linear Regression with polynomial basis function, Linear Regression with radial basis function, and with Bayesian MAP estimates.
-◆ Linear Regression with polynomial basis function - Fitted sets of L polynomial basis functions to training set to determine their linear weight using the normal equation. Tried L= 1,2,...20 and for each value of L, computed the maximum likelihood RMS error between actual data and model's prediction on both training and validation sets. Plotted these errors. Also, plotted both training and validation data and points with output of model function with lowest RMS on validation data.
-◆ Linear Regression with radial basis function - Performed the same procedure as with polynomial fit, except used radial basis function. The function centers are evenly spaced across range of x (i.e 0-60), and the standard deviation of function is distance between one basis function mean and the next. Used L = 5,10,15,20,25 and plotted RMS on training and validation data. Also, plotted the RMS and best-fit model.
-◆ To reduce the instability of ML estimates, introduced a Bayesian prior which is expressed as beta(an estimate of the inverse variance of noise in the system) and alpha (an estimate of inverse variance between the actual generative function in real world and our choice of model.). By eyeballing the noise in the data plot, it looks like a resonable estimate of standard deviation can be 20. This corresponds to beta as (1/20 * 20) i.e 0.0025. Using this as an estimate of beta, considered 100 candidate values for alpha spaced logarithically between (10 ** -8) and ( 10 ** 0). Applied this prior to the linear equation on training set and using L=50 radial basis functions. Found an appropriate value of alpha with the best performance on validation set.
+**Note on data:** the datasets (`crash.txt`, `iris.data`, and the MNIST `.ubyte` files) are not included in this repo — download them from their original sources (MNIST from [yann.lecun.com](https://yann.lecun.com/exdb/mnist/)) and place them in the same folder as the notebook. Some notebooks also contain a hardcoded Windows working-directory path from when they were first written; if a cell fails with a "file not found" error, run it from the folder containing the data files instead.
 
-In building a Logistic Regression, I followed these steps:
+## Tech
 
-◆ used Iris dataset for this model. Seperated the data into features and labels and turned the label array into N * 1 array with different numbers delineating different classes into an N * K membership array (one-hot array).
-◆ Added a column of ones to data to allow a bias term.
-◆ Divided the features and labels in half to make proportional numbers of each class in each set.
-◆ Implemented a fucntion f(w) which can be passed to scipy.optimize.minimize for gradient descent.
-◆ Used linear transformations on data ( no nonlinear basis functions) which means there are four data dimensions and a bias term.
-◆ Also added a gaussian prior to deal with potential degenerate behaviour. 
-◆ Picked an alpha that was reasonable and implemented a objection function whose minimum is MAP estimates of weight vectors.
-◆ passed this function to minimize. The best-fit posterior estimate of w obtained from before minimize function(x) is used to obtain the class posterior probalities of test set using softmax function.
-◆ Classified the test set points according to highest probability produced by softmax and reported overall classification accuracy.
-
-
+Python · NumPy · Matplotlib · SciPy
